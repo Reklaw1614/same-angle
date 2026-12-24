@@ -28,11 +28,12 @@
     <button class="round" id="camMore" aria-label="Guide settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
   </div>
   <div id="opts" hidden>
-    <fieldset><legend>First photo on top</legend><div class="seg" id="ghost"></div></fieldset>
+    <fieldset><legend>Show your photo as</legend><div class="seg" id="ghost"></div></fieldset>
     <fieldset><legend>How exact</legend><div class="seg" id="tol"></div></fieldset>
     <label class="switch"><input type="checkbox" id="auto" checked><span>Take the photo by itself when lined up</span></label>
     <p id="diag"></p>
   </div>
+  <label id="fade"><span>Ghost</span><input type="range" id="fadeK" min="0" max="85" value="50" aria-label="Ghost strength"></label>
   <div class="bottom">
     <button id="peek" aria-label="Hold to see the photo you are matching"><img alt=""></button>
     <button id="shutter" aria-label="Take photo"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><circle id="hold" cx="40" cy="40" r="36" pathLength="100"/></svg></button>
