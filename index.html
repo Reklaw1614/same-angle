@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same Angle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d2b">
+<meta name="description" content="Time-lapse camera that guides you back to the exact spot of your first photo.">
+<meta property="og:title" content="Same Angle">
+<meta property="og:description" content="A time-lapse camera that guides you back to the exact spot of your first photo. Photos stay on your phone.">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-title" content="Same Angle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-maskable-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="view"></main>
+
+<section id="cam" hidden aria-label="Camera">
+  <video id="video" playsinline muted></video>
+  <canvas id="gl"></canvas><canvas id="hud"></canvas>
+  <div class="top">
+    <button class="round" id="camClose" aria-label="Close camera"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="say" role="status" aria-live="polite"><b></b><span></span></div>
+    <button class="round" id="camMore" aria-label="Guide settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+  </div>
+  <div id="opts" hidden>
+    <fieldset><legend>First photo on top</legend><div class="seg" id="ghost"></div></fieldset>
+    <fieldset><legend>How exact</legend><div class="seg" id="tol"></div></fieldset>
+    <label class="switch"><input type="checkbox" id="auto" checked><span>Take the photo by itself when lined up</span></label>
+    <p id="diag"></p>
+  </div>
+  <div class="bottom">
+    <button id="peek" aria-label="Hold to see the photo you are matching"><img alt=""></button>
+    <button id="shutter" aria-label="Take photo"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><circle id="hold" cx="40" cy="40" r="36" pathLength="100"/></svg></button>
+    <span class="spacer"></span>
+  </div>
+  <div id="peekBig" hidden><img alt="The photo you are matching"></div>
+  <div id="flash"></div>
+</section>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="ask"><form method="dialog"><p id="askText"></p><input id="askInput" autocomplete="off"><div class="row"><button value="no" class="quiet">Cancel</button><button value="yes" class="go" id="askYes">OK</button></div></form></dialog>
+<input type="file" id="files" accept="image/*" multiple hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

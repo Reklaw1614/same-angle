@@ -1,0 +1,6 @@
+// Keeps the whole app on the device so it opens with no connection. Bump V when files change.
+const V = 'same-angle-2', FILES = ['./', 'index.html', 'style.css', 'app.js', 'camera.js', 'gl.js', 'guide.js', 'player.js', 'store.js', 'vision.js', 'worker.js', 'engine-api.js', 'engine.wasm', 'manifest.webmanifest', 'icon.svg', 'icon-512.png', 'icon-maskable-512.png'];
+addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
+addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('same-angle-') && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())));
+addEventListener('fetch', e => { if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // fresh when online, saved copy otherwise
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(V).then(k => k.put(e.request, c))); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('./') : Response.error())))); });
