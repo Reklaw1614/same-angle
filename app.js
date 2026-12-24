@@ -1,4 +1,4 @@
-import * as S from './store.js'; import { vision } from './vision.js'; import { CameraView, LIVE_F } from './camera.js'; import { Player } from './player.js';
+import * as S from './store.js?v=6'; import { vision } from './vision.js?v=6'; import { CameraView, LIVE_F } from './camera.js?v=6'; import { Player } from './player.js?v=6';
 const $ = s => document.querySelector(s), view = $('#view'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const pref = (k, v) => { try { if (v === undefined) return localStorage['sa-' + k]; localStorage['sa-' + k] = v; } catch {} };
 const day = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(new Date(t).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });

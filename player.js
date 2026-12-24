@@ -1,5 +1,5 @@
 // Plays a series as a time lapse, lining every photo up with the goal photo as it goes.
-import { makeGL } from './gl.js'; import { fileOf } from './store.js';
+import { makeGL } from './gl.js?v=6'; import { fileOf } from './store.js?v=6';
 const FRAG = `uniform sampler2D A,B; uniform mat3 MA,MB; uniform float k;
 vec4 at(sampler2D s, mat3 m){ vec3 q=m*vec3(uv,1); vec2 p=q.xy; vec4 c=texture(s,p); c.a=step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.); return c; }
 void main(){ vec4 a=at(A,MA), b=at(B,MB); float w=k; if(b.a<.5) w=0.; if(a.a<.5&&b.a>.5) w=1.; o=vec4(mix(a.rgb,b.rgb,w),1); }`;

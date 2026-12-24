@@ -1,5 +1,5 @@
 // Live camera screen: WebGL viewfinder with the goal photo ghosted on top, plus the guidance display.
-import { makeGL } from './gl.js'; import { Guide, project } from './guide.js'; import { vision } from './vision.js';
+import { makeGL } from './gl.js?v=6'; import { Guide, project } from './guide.js?v=6'; import { vision } from './vision.js?v=6';
 const FRAG = `uniform sampler2D V,G; uniform vec4 F; uniform vec2 px; uniform int mode; uniform vec3 tint; uniform float amt,line;
 float L(vec2 p){ return dot(textureLod(G,p,1.).rgb,vec3(.3,.59,.11)); }
 void main(){ vec3 c=texture(V,uv).rgb; vec2 q=(uv-F.xy)/F.zw; bool inside=all(greaterThanEqual(q,vec2(0)))&&all(lessThanEqual(q,vec2(1)));
@@ -105,7 +105,7 @@ export class CameraView {
         if (!full) { const o = new OffscreenCanvas(w, h); o.getContext('2d').drawImage(b, (b.width - w) / 2, (b.height - h) / 2, w, h, 0, 0, w, h); file = await o.convertToBlob({ type: 'image/jpeg', quality: 0.94 }); }
         // the still must show the same view as the frame that was lined up
         const l = await createImageBitmap(shot.file), s = await createImageBitmap(file), r = await vision('pair', { a: l, b: s, fa: f, fb: f }, [l, s]);
-        if (r.pose && Math.abs(r.pose.sim[0] - 1) < 0.02 && Math.abs(r.pose.sim[1]) < 0.02 && Math.hypot(...r.pose.t) < 0.03) shot = { file, w: full ? b.width : w, h: full ? b.height : h, f, still: true }; else this.stillRejected = r; } b.close(); } } } catch (e) { console.warn('full-resolution still skipped:', e); }
+        if (r.pose && Math.abs(r.pose.sim[0] - 1) < 0.02 && Math.abs(r.pose.sim[1]) < 0.02 && Math.hypot(r.pose.sim[2], r.pose.sim[3]) < 0.02 && Math.hypot(...r.pose.t) < 0.03) shot = { file, w: full ? b.width : w, h: full ? b.height : h, f, still: true }; else this.stillRejected = r; } b.close(); } } } catch (e) { console.warn('full-resolution still skipped:', e); }
     return shot;
   }
   resume() { this.guide.reset(); this.shown = null; this.state = { found: false }; this.paused = false; }

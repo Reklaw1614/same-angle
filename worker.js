@@ -1,8 +1,8 @@
 // Vision worker: keeps the reference photo's features and compares each live frame to them.
-import { loadEngine } from './engine-api.js';
+import { loadEngine } from './engine-api.js?v=6';
 const LONG = 640, MIN_INLIERS = 14;
 let E, cv, cx; const refs = [null, null]; // slot 0: the goal photo, slot 1: the newest photo (helps once the scene has changed)
-const ready = fetch(new URL('./engine.wasm', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
+const ready = fetch(new URL('./engine.wasm?v=6', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
 
 function toGray(bmp, crop) { // -> {g,w,h}, longest side LONG, optional centred crop to an aspect ratio
   const [sx, sy, sw, sh] = crop || [0, 0, bmp.width, bmp.height], k = LONG / Math.max(sw, sh);
