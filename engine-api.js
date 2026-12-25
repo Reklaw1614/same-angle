@@ -19,10 +19,10 @@ export async function loadEngine(bytes) {
       const o = new Float64Array(mem(), x.out_ptr(), 20);
       return { inliers: n, matches: o[19], R: [...o.slice(1, 10)], t: [...o.slice(10, 13)], rms: o[13], sim: [...o.slice(14, 18)], simRms: o[18] };
     },
-    /** Matched points as [refX, refY, curX, curY, depthOr-1]. */
+    /** Matched points as [refX, refY, curX, curY, inverse depth, ref feature index]. */
     points(n) {
-      const f = new Float32Array(mem(), x.match_ptr(), n * 8), r = [];
-      for (let i = 0; i < n; i++) if (f[i * 8 + 7] >= 0) r.push([f[i * 8], f[i * 8 + 1], f[i * 8 + 2], f[i * 8 + 3], f[i * 8 + 7]]);
+      const f = new Float32Array(mem(), x.match_ptr(), n * 8), d = new Int32Array(mem(), x.match_ptr(), n * 8), r = [];
+      for (let i = 0; i < n; i++) if (f[i * 8 + 7] >= 0) r.push([f[i * 8], f[i * 8 + 1], f[i * 8 + 2], f[i * 8 + 3], f[i * 8 + 7], d[i * 8 + 5]]);
       return r;
     },
   };
