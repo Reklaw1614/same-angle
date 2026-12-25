@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-maskable-512.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="view"></main>
@@ -24,7 +24,7 @@
   <canvas id="gl"></canvas><canvas id="hud"></canvas>
   <div class="top">
     <button class="round" id="camClose" aria-label="Close camera"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div id="say"><svg id="how" viewBox="-30 -30 60 60" hidden aria-hidden="true"><g><rect x="-11" y="-20" width="22" height="40" rx="4.5"/><path d="M-3 15h6"/></g></svg><div><b role="status" aria-live="polite"></b><span></span></div></div>
+    <div id="say"><i id="how" hidden></i><div><b role="status" aria-live="polite"></b><span></span></div></div>
     <button class="round" id="camMore" aria-label="Guide settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
   </div>
   <div id="opts" hidden>
@@ -46,6 +46,6 @@
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="ask"><form method="dialog"><p id="askText"></p><input id="askInput" autocomplete="off"><div class="row"><button value="no" class="quiet">Cancel</button><button value="yes" class="go" id="askYes">OK</button></div></form></dialog>
 <input type="file" id="files" accept="image/*" multiple hidden>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Live camera screen: WebGL viewfinder with the goal photo ghosted on top, plus the guidance display.
-import { makeGL } from './gl.js?v=8'; import { Guide, offBy, errors, target } from './guide.js?v=8'; import { vision } from './vision.js?v=8'; import { mul3 } from './align.js?v=8'; import { Motion } from './motion.js?v=8';
+import { makeGL } from './gl.js?v=9'; import { Guide, offBy, errors, target } from './guide.js?v=9'; import { vision } from './vision.js?v=9'; import { mul3 } from './align.js?v=9'; import { Motion } from './motion.js?v=9';
 const FRAG = `uniform sampler2D V,G; uniform vec4 F; uniform vec2 px; uniform mat3 W; uniform int mode; uniform vec3 tint; uniform float amt,line;
 float L(vec2 p){ return dot(textureLod(G,p,1.).rgb,vec3(.3,.59,.11)); }
 void main(){ vec3 c=texture(V,uv).rgb; vec2 q=(uv-F.xy)/F.zw; bool inside=all(greaterThanEqual(q,vec2(0)))&&all(lessThanEqual(q,vec2(1)));

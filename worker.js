@@ -1,8 +1,8 @@
 // Vision worker: keeps the goal photo's features, and compares each live frame to them.
-import { loadEngine } from './engine-api.js?v=8'; import { mul3, correction } from './align.js?v=8';
+import { loadEngine } from './engine-api.js?v=9'; import { mul3, correction } from './align.js?v=9';
 const LONG = 640, FINE = 1280, MIN_INLIERS = 14;
 let E, cv, cx; const refs = [null, null]; // slot 0: the goal photo, slot 1: the newest photo (helps once the scene has changed)
-const ready = fetch(new URL('./engine.wasm?v=8', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
+const ready = fetch(new URL('./engine.wasm?v=9', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
 
 function toGray(bmp, long = LONG) {
   const k = Math.min(1, long / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
