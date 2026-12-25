@@ -1,8 +1,8 @@
-// Vision worker: keeps the goal photo's features, compares each live frame to them, and picks the points to line up.
-import { loadEngine } from './engine-api.js?v=7'; import { mul3, correction } from './align.js?v=7';
+// Vision worker: keeps the goal photo's features, and compares each live frame to them.
+import { loadEngine } from './engine-api.js?v=8'; import { mul3, correction } from './align.js?v=8';
 const LONG = 640, FINE = 1280, MIN_INLIERS = 14;
 let E, cv, cx; const refs = [null, null]; // slot 0: the goal photo, slot 1: the newest photo (helps once the scene has changed)
-const ready = fetch(new URL('./engine.wasm?v=7', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
+const ready = fetch(new URL('./engine.wasm?v=8', import.meta.url)).then(r => r.arrayBuffer()).then(loadEngine).then(e => { E = e; });
 
 function toGray(bmp, long = LONG) {
   const k = Math.min(1, long / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
@@ -27,26 +27,6 @@ function compare(slot, cur, f1, hint) {
   p.n = m; p.sim = norm(p, r, cur); return p;
 }
 
-// ---- points to line up: real features, spread over the picture and over depth ----
-const ZONES = [[0, 0.04], [-0.27, -0.2], [0.27, -0.2], [-0.27, 0.22], [0.27, 0.22]]; // fractions of width and height from the centre
-let hits, depth, trust, picks, seen;
-const fresh = () => { hits = new Float32Array(1300); depth = new Float32Array(1300).fill(1); trust = new Float32Array(1300); picks = []; seen = 0; };
-fresh(); const where = new Map();
-function points(p, cur, f1) {
-  const r = refs[0], L0 = Math.max(r.w, r.h), L1 = Math.max(cur.w, cur.h), now = new Map(), base = Math.hypot(...p.t);
-  if (p.n) { for (let i = 0; i < hits.length; i++) hits[i] *= 0.86; for (const q of E.points(p.n)) { const i = q[5]; now.set(i, q); where.set(i, [(q[0] - r.w / 2) / L0, (q[1] - r.h / 2) / L0]); hits[i] += 0.14; if (base > 0.03) { const w = Math.min(1, base * 5); depth[i] = (depth[i] * trust[i] + q[4] * w) / (trust[i] + w); trust[i] = Math.min(8, trust[i] + w); } } seen++; }
-  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  ZONES.forEach(([zx, zy], z) => {
-    if (picks[z] !== undefined && seen > 7 && hits[picks[z]] > 0.1) return; const c = [zx * r.w / L0, zy * r.h / L0]; let best = -1, top = 0;
-    for (const i of now.keys()) { const at = where.get(i), d = dist(at, c); if (d > 0.2 || Math.abs(at[0]) > 0.42 * r.w / L0 || Math.abs(at[1]) > 0.42 * r.h / L0) continue; if (picks.some((q, k) => k !== z && q !== undefined && dist(where.get(q), at) < 0.14)) continue;
-      const s = hits[i] * (1 - d * 3.2) * (1 + (z ? 0.35 : 0) * Math.min(1, Math.abs(depth[i] - 1))) * (i === picks[z] ? 1.3 : 1); if (s > top) { top = s; best = i; } }
-    if (best >= 0) picks[z] = best;
-  });
-  return picks.flatMap((i, z) => { if (i === undefined || !where.has(i)) return []; const [rx, ry] = where.get(i), q = now.get(i); let x, y; if (q) { x = (q[2] - cur.w / 2) / L1; y = (q[3] - cur.h / 2) / L1; }
-    else { const a = rx / r.f, b = ry / r.f, d = depth[i], { R, t } = p, Z = Math.max(0.1, R[6] * a + R[7] * b + R[8] + d * t[2]); x = (R[0] * a + R[1] * b + R[2] + d * t[0]) / Z * f1; y = (R[3] * a + R[4] * b + R[5] + d * t[1]) / Z * f1; }
-    return [{ id: z + ':' + i, rx, ry, x, y }]; });
-}
-
 let fine = null; // the goal photo at higher resolution, for the strict check
 const fineCheck = (B, f1) => {
   if (!fine.ready) { E.detect(fine.g, fine.w, fine.h, 3, { max: 1200 }); fine.ready = true; }
@@ -59,20 +39,20 @@ const jobs = {
   /** Strict check of one captured frame against the goal photo. */
   check({ bmp, f1 }) { const B = toGray(bmp, FINE); bmp.close?.(); return { pose: fine && fineCheck(B, f1), sharp: sharpness(B) }; },
   setRef({ bmp, slot, f, toGoal }) { // toGoal: pose of this photo relative to the goal photo
-    if (!slot) { last = null; fresh(); where.clear(); } if (!bmp) { refs[slot] = null; return true; }
+    if (!slot) { last = null; } if (!bmp) { refs[slot] = null; return true; }
     const im = toGray(bmp); bmp.close?.(); const n = E.detect(im.g, im.w, im.h, slot); refs[slot] = { w: im.w, h: im.h, f, n, toGoal }; return n;
   },
   frame({ bmp, f1 }) {
     const t0 = performance.now(), cur = toGray(bmp); bmp.close?.();
     const easy = last && last.inliers > 90; // plenty of support: fewer features keeps it quick
     const n = E.detect(cur.g, cur.w, cur.h, 2, { max: easy ? 650 : 1000 });
-    let p = compare(0, cur, f1, last), via = 0, pts = p ? points(p, cur, f1) : null;
+    let p = compare(0, cur, f1, last), via = 0;
     if ((!p || p.inliers < 40) && refs[1]?.toGoal) {
       const q = compare(1, cur, f1, null);
       if (q && q.inliers > (p?.inliers || 0) * 1.3) { const g = refs[1].toGoal, d = g.t; // chain: goal -> newest -> now
-        const R = mul3(q.R, g.R), t = [0, 1, 2].map(i => q.R[i * 3] * d[0] + q.R[i * 3 + 1] * d[1] + q.R[i * 3 + 2] * d[2] + q.t[i]); p = { ...q, R, t, sim: null, n: 0 }; via = 1; pts = points(p, cur, f1); }
+        const R = mul3(q.R, g.R), t = [0, 1, 2].map(i => q.R[i * 3] * d[0] + q.R[i * 3 + 1] * d[1] + q.R[i * 3 + 2] * d[2] + q.t[i]); p = { ...q, R, t, sim: null, n: 0 }; via = 1; }
     }
-    last = p; return { pose: p, points: pts, sharp: sharpness(cur), via, features: n, ms: performance.now() - t0 };
+    last = p; return { pose: p, sharp: sharpness(cur), via, features: n, ms: performance.now() - t0 };
   },
   /** Careful comparison of two photos at higher resolution, including the correction that lines b up with a. */
   pair({ a, b, fa, fb }) {

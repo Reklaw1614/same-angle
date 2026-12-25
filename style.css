@@ -51,3 +51,5 @@ dialog{border:0;border-radius:18px;padding:22px;width:min(92vw,400px);background
 @keyframes tpitch{0%,12%{transform:perspective(90px) rotateX(0)}70%,88%{transform:perspective(90px) rotateX(calc(var(--s)*-58deg))}100%{transform:perspective(90px) rotateX(calc(var(--s)*-58deg));opacity:0}}
 @keyframes troll{0%,12%{transform:rotate(0)}70%,88%{transform:rotate(calc(var(--s)*38deg))}100%{transform:rotate(calc(var(--s)*38deg));opacity:0}}
 @media(prefers-reduced-motion:reduce){#how g{animation-play-state:paused;animation-delay:-.9s}}
+#say span{white-space:nowrap}#say b{white-space:nowrap}
+@media(max-width:480px){#say{max-width:none;padding-inline:14px}#say span{font-size:14px}}
